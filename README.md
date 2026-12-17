@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shashank Gupta — Personal Portfolio
 
-## Getting Started
+A minimal, editorial personal portfolio built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Framer Motion**.
 
-First, run the development server:
+---
+
+## 1. How to Run Locally
 
 ```bash
+# Install dependencies
+npm install
+
+# Start the development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To run a production build locally:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 2. How to Edit Your Content
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All personal data, bio text, stats, project details, research papers, skills, experience, education, workflow steps, and social links live in a single file:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `src/data/content.ts`
 
-## Deploy on Vercel
+You can update any text, add new entries to `work.items`, `skills.groups`, or `timeline.entries`, and adjust SEO metadata without touching UI components.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Restyling Colors & Fonts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Colors & Accent Gradient:** Edit the CSS tokens at the top of `src/app/globals.css` (`--bg-canvas`, `--text-primary`, `--accent-start`, `--accent-mid`, `--accent-end`).
+- **Fonts:** `Figtree` and `Instrument Serif` are configured via `next/font/google` in `src/app/layout.tsx`.
+
+### Adding Your Resume, Certificates & Photos
+
+- **Resume PDF:** Place your file at `public/Shashank-Gupta-Resume.pdf`. The **"Download resume ↓"** button in the navbar will download it automatically.
+- **Course Certificates:** Optimized WebP thumbnails (`public/certs/thumbs/*.webp`, ≤ 80 KB) and full-size WebP lightbox images (`public/certs/*.webp`) are configured in the `certifications` array inside `src/data/content.ts`. Full-size certificates load only when the lightbox opens.
+- **Live Demo Links & Footer Date:** Add `demoUrl` to any project in `src/data/content.ts` to show a `"Live demo ↗"` button, and update `footer.lastUpdated` when you edit your portfolio.
+- **Profile Photo & Case Study Screenshot:** Replace the placeholders in `src/components/sections/AboutSection.tsx`, `src/components/sections/HeroSection.tsx`, and `src/app/work/twitter-sentiment-analysis/page.tsx` with `next/image` pointing to images inside `public/`.
+
+### Contact Form & Optional Analytics
+
+- The contact form posts to `src/app/api/contact/route.ts`, which includes a hidden honeypot field (`website`) and in-memory IP rate limiting (5 requests per 10 minutes). Plug in [Resend](https://resend.com), Nodemailer, or Formspree inside `POST()` to forward submissions to your inbox.
+- **Vercel Analytics (optional, off by default):** `features.vercelAnalytics` is `false` in `src/data/content.ts`. To enable it, run `npm install @vercel/analytics`, flip `vercelAnalytics: true`, and render `<Analytics />` in `src/app/layout.tsx`.
+
+---
+
+## 3. How to Deploy on Vercel for Free
+
+1. Push this repository to a GitHub repository (`github.com/Shashankgupta09`).
+2. Sign in to [vercel.com](https://vercel.com) with your GitHub account (the **Hobby** tier is free).
+3. Click **Add New → Project** and import your portfolio repository.
+4. Leave the default Next.js build settings (`npm run build`) and click **Deploy**.
+5. Once live, update `seo.url` in `src/data/content.ts` to your Vercel domain (or custom domain) so Open Graph URLs and `sitemap.xml` match your production URL.

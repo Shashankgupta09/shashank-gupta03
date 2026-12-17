@@ -1,26 +1,175 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core palette tokens — change here to restyle the entire site */
+  --bg-canvas: #faf8f5;
+  --bg-surface: #f2efe9;
+  --bg-surface-hover: #eae5dc;
+  --bg-elevated: rgba(250, 248, 245, 0.85);
+
+  --text-primary: #111110;
+  --text-secondary: #57554f;
+  --text-muted: #706d66;
+
+  --border-subtle: rgba(17, 17, 16, 0.1);
+  --border-strong: rgba(17, 17, 16, 0.22);
+
+  /* Signature orange -> pink accent gradient */
+  --accent-start: #ff6b2b;
+  --accent-mid: #ff4a59;
+  --accent-end: #e62575;
+  --accent-solid: #e34224;
+  --accent-glow: rgba(255, 107, 43, 0.22);
+
+  --pill-bg: #111110;
+  --pill-text: #faf8f5;
+}
+
+.dark {
+  --bg-canvas: #0b0a0d;
+  --bg-surface: #141317;
+  --bg-surface-hover: #1d1b22;
+  --bg-elevated: rgba(11, 10, 13, 0.82);
+
+  --text-primary: #f3f1ee;
+  --text-secondary: #a4a19c;
+  --text-muted: #84817c;
+
+  --border-subtle: rgba(243, 241, 238, 0.11);
+  --border-strong: rgba(243, 241, 238, 0.24);
+
+  --accent-start: #ff9c59;
+  --accent-mid: #ff6a1a;
+  --accent-end: #ff2e7e;
+  --accent-solid: #ff7638;
+  --accent-glow: rgba(255, 106, 26, 0.28);
+
+  --pill-bg: #f3f1ee;
+  --pill-text: #0b0a0d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-accent-start: var(--accent-start);
+  --color-accent-end: var(--accent-end);
+  --color-accent-solid: var(--accent-solid);
+  --color-pill-bg: var(--pill-bg);
+  --color-pill-text: var(--pill-text);
+
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Fluid editorial scale */
+.text-hero {
+  font-size: clamp(2.45rem, 6.2vw, 5.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.text-section-title {
+  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+
+.text-footer-cta {
+  font-size: clamp(2.25rem, 5.5vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.gradient-accent-text {
+  background-image: linear-gradient(
+    95deg,
+    var(--accent-start) 0%,
+    var(--accent-mid) 50%,
+    var(--accent-end) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-accent-bg {
+  background-image: linear-gradient(
+    95deg,
+    var(--accent-start) 0%,
+    var(--accent-mid) 50%,
+    var(--accent-end) 100%
+  );
+}
+
+.gradient-accent-border {
+  position: relative;
+}
+
+.gradient-accent-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    var(--accent-start),
+    var(--accent-mid),
+    var(--accent-end)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Visible accessible keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent-solid);
+  outline-offset: 3px;
+}
+
+/* Subtle architectural dot grid for editorial visual frames */
+.bg-editorial-dots {
+  background-image: radial-gradient(
+    circle,
+    var(--border-strong) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+/* Respect reduced motion across all transitions and CSS animations */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
