@@ -6,7 +6,6 @@ import { siteContent } from "@/data/content";
 import { Reveal } from "@/components/MotionPrimitives";
 import { DeferredViewport } from "@/components/DeferredViewport";
 import { GitHubActivity } from "@/components/GitHubActivity";
-import { LeetCodeActivity } from "@/components/LeetCodeActivity";
 
 const GlyphSwell = dynamic(
   () => import("@/components/ui/glyph-swell").then((m) => m.GlyphSwell),
@@ -64,9 +63,6 @@ export function ActivitySection() {
         <div className="mx-auto mt-10 flex max-w-4xl flex-col gap-6">
           <Reveal delay={0.05}>
             <GitHubActivity />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <LeetCodeActivity />
           </Reveal>
         </div>
       </div>

@@ -135,6 +135,81 @@ export function ContactSection() {
     }
   };
 
+  const buildMessageMailto = () => {
+    const subject = `Portfolio Inquiry from ${form.name.trim() || "Visitor"}`;
+    const body = `Name: ${form.name.trim() || "-"}\nReply-to Email: ${form.email.trim() || "-"}\n\nMessage:\n${form.message.trim() || "-"}`;
+    return `mailto:${siteContent.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const submitViaFormSubmit = async (
+    payload: Record<string, string>,
+    onLateFallback?: (res: { needsActivation?: boolean; message?: string }) => void,
+  ): Promise<{
+    ok: boolean;
+    pending?: boolean;
+    needsActivation?: boolean;
+    message?: string;
+  }> => {
+    type FormSubmitResult = {
+      ok: boolean;
+      needsActivation?: boolean;
+      message?: string;
+    };
+
+    const requestPromise: Promise<FormSubmitResult> = fetch(siteContent.contact.formsubmitEndpoint, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        ...payload,
+        _captcha: "false",
+        _template: "table",
+      }),
+    })
+      .then(async (response): Promise<FormSubmitResult> => {
+        const result = (await response.json().catch(() => ({}))) as {
+          success?: boolean | string;
+          message?: string;
+        };
+        const succeeded =
+          response.ok && (result.success === true || result.success === "true");
+        if (succeeded) {
+          return { ok: true, message: result.message };
+        }
+        const msg = result.message ?? "";
+        return {
+          ok: false,
+          needsActivation: /activat/i.test(msg),
+          message: msg || undefined,
+        };
+      })
+      .catch((): FormSubmitResult => ({ ok: false }));
+
+    let settledEarly = false;
+    const raceResult = await Promise.race([
+      requestPromise.then((res) => {
+        settledEarly = true;
+        return res;
+      }),
+      new Promise<{ ok: true; pending: true }>((resolve) =>
+        setTimeout(() => resolve({ ok: true, pending: true }), 3000),
+      ),
+    ]);
+
+    if (!settledEarly && onLateFallback) {
+      void requestPromise.then((res) => {
+        if (!res.ok) {
+          onLateFallback(res);
+        }
+      });
+    }
+
+    return raceResult;
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFeedback("");
@@ -178,13 +253,49 @@ export function ContactSection() {
         return;
       }
 
-      if (data.deliveredVia === "mailto_fallback" && data.mailtoUrl) {
-        setStatus("fallback");
-        setFeedback(
-          data.message ??
-            "No automatic mail key is configured yet. Click Open in Email App below to send."
+      if (data.deliveredVia === "mailto_fallback") {
+        const senderName = form.name.trim();
+        const fallbackUrl = data.mailtoUrl ?? buildMessageMailto();
+        const fsResult = await submitViaFormSubmit(
+          {
+            name: senderName,
+            email: form.email.trim(),
+            message: form.message.trim(),
+            _subject: `Portfolio Inquiry from ${senderName}`,
+            _replyto: form.email.trim(),
+            _honey: form.website,
+          },
+          (lateRes) => {
+            setStatus("fallback");
+            setFeedback(
+              lateRes.needsActivation
+                ? `FormSubmit activation required: check ${siteContent.contact.email} and click "Activate Form" once, or use Open in Email App below.`
+                : lateRes.message ||
+                    "Delivery could not be confirmed automatically. Click Open in Email App below to send."
+            );
+            setMailtoFallback(fallbackUrl);
+          },
         );
-        setMailtoFallback(data.mailtoUrl);
+
+        if (!fsResult.ok) {
+          setStatus("fallback");
+          setFeedback(
+            fsResult.needsActivation
+              ? `FormSubmit activation required: check ${siteContent.contact.email} and click "Activate Form" once, or use Open in Email App below.`
+              : fsResult.message ||
+                  "Could not send directly right now. Click Open in Email App below to send."
+          );
+          setMailtoFallback(fallbackUrl);
+          return;
+        }
+
+        setStatus("success");
+        setFeedback(
+          fsResult.pending
+            ? `Thanks, ${senderName}. Your message has been submitted and is on its way to ${siteContent.contact.email}.`
+            : `Thanks, ${senderName}. Your message has been sent directly to ${siteContent.contact.email}.`
+        );
+        setForm({ name: "", email: "", message: "", website: "" });
         return;
       }
 
@@ -196,6 +307,7 @@ export function ContactSection() {
     } catch {
       setStatus("error");
       setFeedback("Network error while sending message. Please use the email channel.");
+      setMailtoFallback(buildMessageMailto());
     }
   };
 
@@ -290,20 +402,65 @@ export function ContactSection() {
       }
 
       if (data.deliveredVia === "mailto_fallback") {
-        setCallStatus("fallback");
+        const callerName = callForm.name.trim();
+        const prefDate = callForm.preferredDate;
+        const prefTime = callForm.preferredTime;
+        const fallbackUrl = data.mailtoUrl ?? buildCallMailto();
+        const fsResult = await submitViaFormSubmit(
+          {
+            requestType: "Call Request",
+            name: callerName,
+            email: callForm.email.trim(),
+            phone: callForm.callerPhone.trim() || "Not provided",
+            preferredDate: prefDate,
+            preferredTimeIST: `${prefTime} IST`,
+            notes: callForm.notes.trim() || "None",
+            _subject: `Call Request from ${callerName} (${prefDate} · ${prefTime} IST)`,
+            _replyto: callForm.email.trim(),
+            _honey: "",
+          },
+          (lateRes) => {
+            if (callResetTimerRef.current) {
+              clearTimeout(callResetTimerRef.current);
+              callResetTimerRef.current = null;
+            }
+            setCallOpen(true);
+            setCallStatus("fallback");
+            setCallFeedback(
+              lateRes.needsActivation
+                ? `FormSubmit activation required: check ${siteContent.contact.email} and click "Activate Form" once, or use Open in Email App below.`
+                : lateRes.message ||
+                    `Call details ready for ${prefDate} at ${prefTime} IST. Click Open in Email App below to send.`
+            );
+            setCallMailto(fallbackUrl);
+          },
+        );
+
+        if (!fsResult.ok) {
+          setCallStatus("fallback");
+          setCallFeedback(
+            fsResult.needsActivation
+              ? `FormSubmit activation required: check ${siteContent.contact.email} and click "Activate Form" once, or use Open in Email App below.`
+              : fsResult.message ||
+                  `Call details ready for ${prefDate} at ${prefTime} IST. Click Open in Email App below to send.`
+          );
+          setCallMailto(fallbackUrl);
+          return;
+        }
+
+        setCallStatus("success");
+        setCallFeedback(
+          fsResult.pending
+            ? `Call request submitted for ${prefDate} at ${prefTime} IST — on its way to ${siteContent.contact.email}.`
+            : `Call request sent to ${siteContent.contact.email} for ${prefDate} at ${prefTime} IST.`
+        );
+      } else {
+        setCallStatus("success");
         setCallFeedback(
           data.message ??
-            `Call details ready for ${callForm.preferredDate} at ${callForm.preferredTime} IST. Click Open in Email App below to send.`
+            `Call request sent for ${callForm.preferredDate} at ${callForm.preferredTime} IST.`
         );
-        setCallMailto(data.mailtoUrl ?? buildCallMailto());
-        return;
       }
-
-      setCallStatus("success");
-      setCallFeedback(
-        data.message ??
-          `Call request sent for ${callForm.preferredDate} at ${callForm.preferredTime} IST.`
-      );
       setCallMailto(null);
       setCallForm({
         name: "",

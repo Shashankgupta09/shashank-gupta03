@@ -13,7 +13,7 @@ interface ContactPayload {
 
 const TARGET_EMAIL = "shashankguptap09@gmail.com";
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 5;
+const RATE_LIMIT_MAX_REQUESTS = 10;
 const requestLog = new Map<string, number[]>();
 
 function getClientIp(request: Request): string {
@@ -60,15 +60,17 @@ export async function POST(request: Request) {
 
     const now = Date.now();
     const ip = getClientIp(request);
-    const rate = isRateLimited(ip, now);
-    if (rate.limited) {
-      return NextResponse.json(
-        { error: "Too many requests sent. Please wait a few minutes and try again." },
-        {
-          status: 429,
-          headers: { "Retry-After": String(rate.retryAfterSeconds) },
-        }
-      );
+    if (process.env.NODE_ENV === "production") {
+      const rate = isRateLimited(ip, now);
+      if (rate.limited) {
+        return NextResponse.json(
+          { error: "Too many requests sent. Please wait a few minutes and try again." },
+          {
+            status: 429,
+            headers: { "Retry-After": String(rate.retryAfterSeconds) },
+          }
+        );
+      }
     }
 
     const isCallRequest = body.requestType === "call_request";

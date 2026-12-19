@@ -692,11 +692,11 @@ export const siteContent = {
   },
 
   contributions: {
-    eyebrow: "Problem solving & contributions",
-    heading: "Problem solving",
-    headingAccent: "& contributions.",
+    eyebrow: "GitHub contributions",
+    heading: "Open source &",
+    headingAccent: "contributions.",
     subtitle:
-      "Sharpening problem-solving skills through coding challenges while building and sharing practical projects on GitHub.",
+      "Building, experimenting, and sharing practical AI/ML projects and code on GitHub.",
     githubUsername: "Shashankgupta09",
     githubUrl: "https://github.com/Shashankgupta09",
     leetcodeUsername: "Shashankgupta003",
@@ -724,6 +724,9 @@ export const siteContent = {
       "General Inquiry",
     ],
     formspreeEndpoint: process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT ?? "",
+    formsubmitEndpoint:
+      process.env.NEXT_PUBLIC_FORMSUBMIT_ENDPOINT ||
+      "https://formsubmit.co/ajax/shashankguptap09@gmail.com",
     email: "shashankguptap09@gmail.com",
     githubUsername: "Shashankgupta09",
     github: "https://github.com/Shashankgupta09",
