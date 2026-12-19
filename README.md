@@ -1,61 +1,49 @@
-# Shashank Gupta — Personal Portfolio
+# Shashank Gupta — Portfolio
 
-A minimal, editorial personal portfolio built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Framer Motion**.
+My personal portfolio site showcasing my AI/ML projects, research work, internships, skills, and coding activity.
 
----
+Built with Next.js (App Router), TypeScript, Tailwind CSS, and Lenis.
 
-## 1. How to Run Locally
+## What's Inside
+
+- **Hero & Visuals** — Custom canvas backgrounds, pixel stars, halftone waves, an ASCII aquarium in the experience section, and an off-thread keyed 3D hero video.
+- **Projects & Case Studies** — Overview on the home page plus full archive and case study pages under `/projects` and `/projects/[slug]`.
+- **Live Activity** — GitHub contribution graph and LeetCode stats fetched through `/api/github` and `/api/leetcode` with cached fallbacks.
+- **Certifications & Experience** — Interactive timeline and certificate lightbox previews.
+- **Contact & Call Requests** — Direct message form and IST call scheduler backed by `/api/contact` (supports Resend or Formspree, with a `mailto:` fallback if no key is set).
+
+## Running Locally
 
 ```bash
-# Install dependencies
 npm install
-
-# Start the development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Then open [http://localhost:3000](http://localhost:3000).
 
-To run a production build locally:
+For a production build locally:
 
 ```bash
 npm run build
 npm start
 ```
 
----
+## Environment Variables (Optional)
 
-## 2. How to Edit Your Content
+If you want contact form and call-request emails delivered automatically, copy `.env.example` to `.env.local` and set either:
 
-All personal data, bio text, stats, project details, research papers, skills, experience, education, workflow steps, and social links live in a single file:
+- `RESEND_API_KEY` (via Resend), or
+- `FORMSPREE_ENDPOINT` / `NEXT_PUBLIC_FORMSPREE_ENDPOINT` (via Formspree)
 
-- `src/data/content.ts`
+Without these, submissions fall back cleanly to opening the visitor's default email app.
 
-You can update any text, add new entries to `work.items`, `skills.groups`, or `timeline.entries`, and adjust SEO metadata without touching UI components.
+## Project Structure
 
-### Restyling Colors & Fonts
+- `src/data/content.ts` — Copy, projects, research summaries, skills, certifications, and links.
+- `src/components/` — Page sections, interactive cards, canvas effects, and UI primitives.
+- `src/app/` — App Router pages (`/`, `/projects`, `/projects/[slug]`), API routes, and `globals.css` theme tokens.
+- `public/` — Project artwork, domain visuals, certificate images, logos, and hero media.
 
-- **Colors & Accent Gradient:** Edit the CSS tokens at the top of `src/app/globals.css` (`--bg-canvas`, `--text-primary`, `--accent-start`, `--accent-mid`, `--accent-end`).
-- **Fonts:** `Figtree` and `Instrument Serif` are configured via `next/font/google` in `src/app/layout.tsx`.
+## Deployment
 
-### Adding Your Resume, Certificates & Photos
-
-- **Resume PDF:** Place your file at `public/Shashank-Gupta-Resume.pdf`. The **"Download resume ↓"** button in the navbar will download it automatically.
-- **Course Certificates:** Optimized WebP thumbnails (`public/certs/thumbs/*.webp`, ≤ 80 KB) and full-size WebP lightbox images (`public/certs/*.webp`) are configured in the `certifications` array inside `src/data/content.ts`. Full-size certificates load only when the lightbox opens.
-- **Live Demo Links & Footer Date:** Add `demoUrl` to any project in `src/data/content.ts` to show a `"Live demo ↗"` button, and update `footer.lastUpdated` when you edit your portfolio.
-- **Profile Photo & Case Study Screenshot:** Replace the placeholders in `src/components/sections/AboutSection.tsx`, `src/components/sections/HeroSection.tsx`, and `src/app/work/twitter-sentiment-analysis/page.tsx` with `next/image` pointing to images inside `public/`.
-
-### Contact Form & Optional Analytics
-
-- The contact form posts to `src/app/api/contact/route.ts`, which includes a hidden honeypot field (`website`) and in-memory IP rate limiting (5 requests per 10 minutes). Plug in [Resend](https://resend.com), Nodemailer, or Formspree inside `POST()` to forward submissions to your inbox.
-- **Vercel Analytics (optional, off by default):** `features.vercelAnalytics` is `false` in `src/data/content.ts`. To enable it, run `npm install @vercel/analytics`, flip `vercelAnalytics: true`, and render `<Analytics />` in `src/app/layout.tsx`.
-
----
-
-## 3. How to Deploy on Vercel for Free
-
-1. Push this repository to a GitHub repository (`github.com/Shashankgupta09`).
-2. Sign in to [vercel.com](https://vercel.com) with your GitHub account (the **Hobby** tier is free).
-3. Click **Add New → Project** and import your portfolio repository.
-4. Leave the default Next.js build settings (`npm run build`) and click **Deploy**.
-5. Once live, update `seo.url` in `src/data/content.ts` to your Vercel domain (or custom domain) so Open Graph URLs and `sitemap.xml` match your production URL.
+Deployed on Vercel (`https://shashankgupta.vercel.app`). Pushing to `main` triggers a standard `npm run build`.
