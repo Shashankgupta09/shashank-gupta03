@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Figtree, Instrument_Serif } from "next/font/google";
+import { Figtree, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { siteContent } from "@/data/content";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { LenisProvider } from "@/components/LenisProvider";
 import { MotionProvider } from "@/components/MotionPrimitives";
 import { CustomCursor } from "@/components/CustomCursor";
 import { Navbar } from "@/components/Navbar";
@@ -20,6 +21,13 @@ const instrumentSerif = Instrument_Serif({
   weight: ["400"],
   style: ["normal", "italic"],
   variable: "--font-instrument-serif",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -48,13 +56,6 @@ export const metadata: Metadata = {
   },
 };
 
-const themeInitScript = `
-  try {
-    var saved = localStorage.getItem('portfolio-theme');
-    if (saved === 'dark') document.documentElement.classList.add('dark');
-  } catch (e) {}
-`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -75,32 +76,32 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
-      className={`${figtree.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${figtree.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body className="flex min-h-full flex-col bg-canvas font-sans text-ink selection:bg-accent-solid/20 selection:text-ink">
+      <body className="flex min-h-full flex-col bg-black font-sans text-white selection:bg-[#ff6a1a]/30 selection:text-white">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-pill-bg focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-pill-text"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
         >
           Skip to main content
         </a>
         <ThemeProvider>
-          <MotionProvider>
-            <CustomCursor />
-            <Navbar />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <Footer />
-          </MotionProvider>
+          <LenisProvider>
+            <MotionProvider>
+              <CustomCursor />
+              <Navbar />
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+              <Footer />
+            </MotionProvider>
+          </LenisProvider>
         </ThemeProvider>
       </body>
     </html>

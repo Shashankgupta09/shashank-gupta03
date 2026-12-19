@@ -1,16 +1,42 @@
 "use client";
 
-import React, { useRef } from "react";
-import {
-  MotionConfig,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+
+export const REVEAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return <>{children}</>;
+}
+
+type RevealCallback = () => void;
+const revealCallbacks = new WeakMap<Element, RevealCallback>();
+let sharedObserver: IntersectionObserver | null = null;
+
+function observeReveal(el: Element, cb: RevealCallback) {
+  if (!sharedObserver && typeof IntersectionObserver !== "undefined") {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const fn = revealCallbacks.get(entry.target);
+            if (fn) {
+              fn();
+              revealCallbacks.delete(entry.target);
+            }
+            sharedObserver?.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08 },
+    );
+  }
+  revealCallbacks.set(el, cb);
+  sharedObserver?.observe(el);
+  return () => {
+    revealCallbacks.delete(el);
+    sharedObserver?.unobserve(el);
+  };
 }
 
 interface RevealProps {
@@ -26,26 +52,34 @@ export function Reveal({
   delay = 0,
   y = 22,
 }: RevealProps) {
-  const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (prefersReduced || shown) return;
+    const el = ref.current;
+    if (!el) return;
+    return observeReveal(el, () => setShown(true));
+  }, [prefersReduced, shown]);
 
   if (prefersReduced) {
     return <div className={className}>{children}</div>;
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{
-        duration: 0.65,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+    <div
+      ref={ref}
       className={className}
+      style={{
+        opacity: shown ? 1 : 0,
+        transform: shown ? "translate3d(0, 0, 0)" : `translate3d(0, ${y}px, 0)`,
+        transition: `opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s`,
+        willChange: shown ? "auto" : "opacity, transform",
+      }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -58,41 +92,6 @@ interface MagneticProps {
 export function MagneticWrap({
   children,
   className = "inline-block",
-  strength = 0.22,
 }: MagneticProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
-
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const x = useSpring(rawX, { stiffness: 320, damping: 24, mass: 0.4 });
-  const y = useSpring(rawY, { stiffness: 320, damping: 24, mass: 0.4 });
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (prefersReduced || !ref.current) return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-
-    const rect = ref.current.getBoundingClientRect();
-    const offsetX = e.clientX - (rect.left + rect.width / 2);
-    const offsetY = e.clientY - (rect.top + rect.height / 2);
-    rawX.set(offsetX * strength);
-    rawY.set(offsetY * strength);
-  };
-
-  const handleMouseLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
-  };
-
-  return (
-    <motion.div
-      ref={ref}
-      style={prefersReduced ? undefined : { x, y }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
