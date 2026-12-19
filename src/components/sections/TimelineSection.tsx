@@ -1,10 +1,16 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { siteContent } from "@/data/content";
 import { Reveal } from "@/components/MotionPrimitives";
-import { AsciiAquarium } from "@/components/ui/ascii-aquarium";
+import { DeferredViewport } from "@/components/DeferredViewport";
 import { IsthmusTimeline } from "@/components/IsthmusTimeline";
+
+const AsciiAquarium = dynamic(
+  () => import("@/components/ui/ascii-aquarium").then((m) => m.AsciiAquarium),
+  { ssr: false },
+);
 
 const AQUARIUM_COLORS = ["#c08a52", "#d08a38", "#5a8cbe", "#2a30d8"];
 const AQUARIUM_STYLE: React.CSSProperties = {
@@ -22,12 +28,14 @@ export function TimelineSection() {
     >
       {/* Full-bleed interactive Louis Studios AsciiAquarium background scoped to this section */}
       <div className="absolute inset-0 z-0" aria-hidden="true">
-        <AsciiAquarium
-          background="#000000"
-          gridColor="#0e0e11"
-          colors={AQUARIUM_COLORS}
-          style={AQUARIUM_STYLE}
-        />
+        <DeferredViewport className="absolute inset-0">
+          <AsciiAquarium
+            background="#000000"
+            gridColor="#0e0e11"
+            colors={AQUARIUM_COLORS}
+            style={AQUARIUM_STYLE}
+          />
+        </DeferredViewport>
         {/* Seamless top & bottom fades into surrounding #000000 sections */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black via-black/65 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black via-black/65 to-transparent" />

@@ -73,6 +73,7 @@ const ItemCard = ({
             src={item.imageUrl}
             alt={item.title}
             fill
+            quality={65}
             sizes="(max-width: 640px) 288px, 300px"
             className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
           />
@@ -207,9 +208,10 @@ export const OffersCarousel = React.forwardRef<HTMLDivElement, OffersCarouselPro
         passive: true,
       });
       window.addEventListener("resize", checkScrollPosition);
-      checkScrollPosition();
+      const rafId = requestAnimationFrame(checkScrollPosition);
 
       return () => {
+        cancelAnimationFrame(rafId);
         currentCarousel.removeEventListener("scroll", checkScrollPosition);
         window.removeEventListener("resize", checkScrollPosition);
       };

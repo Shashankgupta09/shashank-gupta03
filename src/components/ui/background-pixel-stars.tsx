@@ -182,8 +182,14 @@ export const BackgroundPixelStars = memo(
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // 1. Draw and update background stars
-      backgroundStarsRef.current.forEach((star) => {
-        ctx.fillStyle = star.color;
+      const stars = backgroundStarsRef.current;
+      let lastColor = "";
+      for (let i = 0; i < stars.length; i++) {
+        const star = stars[i];
+        if (star.color !== lastColor) {
+          ctx.fillStyle = star.color;
+          lastColor = star.color;
+        }
         ctx.globalAlpha = star.currentOpacity;
         ctx.fillRect(star.x, star.y, pixelSize, pixelSize);
 
@@ -204,67 +210,64 @@ export const BackgroundPixelStars = memo(
               star.twinkleDirection < 0 ? star.baseOpacity * 0.3 : star.baseOpacity;
           }
         }
-      });
+      }
 
       ctx.globalAlpha = 1.0;
 
-      // 2. Update shooting stars
-      if (animateStars && shootingStarsRef.current.length) {
-        shootingStarsRef.current = shootingStarsRef.current
-          .map((star) => {
-            const newX = star.x + star.speed * Math.cos((star.angle * Math.PI) / 180);
-            const newY = star.y + star.speed * Math.sin((star.angle * Math.PI) / 180);
-            const newDistance = star.distance + star.speed;
+      // 2. Update shooting stars in-place to avoid per-frame allocations
+      const shooting = shootingStarsRef.current;
+      if (animateStars && shooting.length > 0) {
+        let writeIdx = 0;
+        for (let i = 0; i < shooting.length; i++) {
+          const star = shooting[i];
+          const rad = (star.angle * Math.PI) / 180;
+          const prevX = star.x;
+          const prevY = star.y;
+          star.x += star.speed * Math.cos(rad);
+          star.y += star.speed * Math.sin(rad);
+          star.distance += star.speed;
 
-            const newTrail = [...star.trail];
-            if (newDistance % 8 < star.speed) {
-              newTrail.push({
-                x: star.x,
-                y: star.y,
-                opacity: 1.0,
-              });
+          if (star.distance % 8 < star.speed) {
+            star.trail.push({ x: prevX, y: prevY, opacity: 1.0 });
+          }
+
+          let tWrite = 0;
+          for (let j = 0; j < star.trail.length; j++) {
+            const pt = star.trail[j];
+            pt.opacity -= 0.1;
+            if (pt.opacity > 0) {
+              star.trail[tWrite++] = pt;
             }
+          }
+          star.trail.length = tWrite;
 
-            const updatedTrail = newTrail
-              .map((point) => ({ ...point, opacity: point.opacity - 0.1 }))
-              .filter((point) => point.opacity > 0);
-
-            return {
-              ...star,
-              x: newX,
-              y: newY,
-              distance: newDistance,
-              trail: updatedTrail,
-            };
-          })
-          .filter(
-            (star) =>
-              star.x >= -30 &&
-              star.x <= boundW + 30 &&
-              star.y >= -30 &&
-              star.y <= boundH + 30,
-          );
+          if (
+            star.x >= -30 &&
+            star.x <= boundW + 30 &&
+            star.y >= -30 &&
+            star.y <= boundH + 30
+          ) {
+            shooting[writeIdx++] = star;
+          }
+        }
+        shooting.length = writeIdx;
 
         // 3. Draw shooting stars
-        shootingStarsRef.current.forEach((star) => {
-          star.trail.forEach((point) => {
-            ctx.save();
-            ctx.translate(point.x, point.y);
-            ctx.rotate((star.angle * Math.PI) / 180);
-            ctx.translate(-point.x, -point.y);
-
+        for (let i = 0; i < shooting.length; i++) {
+          const star = shooting[i];
+          const rad = (star.angle * Math.PI) / 180;
+          for (let j = 0; j < star.trail.length; j++) {
+            const point = star.trail[j];
             ctx.fillStyle = `rgba(180, 242, 255, ${point.opacity})`;
             ctx.fillRect(point.x, point.y, shootingStarPixelSize, shootingStarPixelSize);
-
-            ctx.restore();
-          });
+          }
 
           const starWidth = 4;
           const starHeight = 2;
 
           ctx.save();
           ctx.translate(star.x, star.y);
-          ctx.rotate((star.angle * Math.PI) / 180);
+          ctx.rotate(rad);
           ctx.translate(-star.x, -star.y);
 
           ctx.fillStyle = "#ffffff";
@@ -284,7 +287,7 @@ export const BackgroundPixelStars = memo(
           }
 
           ctx.restore();
-        });
+        }
       }
     }, []);
 
@@ -309,27 +312,59 @@ export const BackgroundPixelStars = memo(
       if (!canvas) return;
 
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let initialized = false;
+
+      const applySize = (width: number, height: number) => {
+        if (width <= 0 || height <= 0) return;
+        if (
+          initialized &&
+          boundsRef.current.width === width &&
+          boundsRef.current.height === height
+        ) {
+          return;
+        }
+        initialized = true;
+        boundsRef.current = { width, height };
+        canvas.width = width;
+        canvas.height = height;
+        initBackgroundStars();
+        if (prefersReduced) {
+          drawFrame(false);
+        }
+      };
 
       const syncCanvasSize = () => {
         const parent = canvas.parentElement;
         const width = parent ? parent.clientWidth : window.innerWidth;
         const height = parent ? parent.clientHeight : window.innerHeight;
-        boundsRef.current = { width, height };
-        canvas.width = width;
-        canvas.height = height;
-        initBackgroundStars();
+        applySize(width, height);
       };
 
-      syncCanvasSize();
+      const ro =
+        typeof ResizeObserver !== "undefined"
+          ? new ResizeObserver((entries) => {
+              const entry = entries[0];
+              if (entry) {
+                applySize(
+                  Math.round(entry.contentRect.width),
+                  Math.round(entry.contentRect.height),
+                );
+              }
+            })
+          : null;
+
+      if (ro && canvas.parentElement) {
+        ro.observe(canvas.parentElement);
+      } else {
+        requestAnimationFrame(syncCanvasSize);
+      }
 
       if (prefersReduced) {
-        drawFrame(false);
-        const onResizeReduced = () => {
-          syncCanvasSize();
-          drawFrame(false);
+        window.addEventListener("resize", syncCanvasSize);
+        return () => {
+          ro?.disconnect();
+          window.removeEventListener("resize", syncCanvasSize);
         };
-        window.addEventListener("resize", onResizeReduced);
-        return () => window.removeEventListener("resize", onResizeReduced);
       }
 
       let visible = true;
@@ -354,7 +389,7 @@ export const BackgroundPixelStars = memo(
       const createShootingStar = (): void => {
         if (!visible || document.hidden) return;
         const newStar = createNewShootingStar();
-        shootingStarsRef.current = [...shootingStarsRef.current, newStar];
+        shootingStarsRef.current.push(newStar);
 
         const randomDelay = Math.random() * 4000 + 2000;
         shootingTimeout = setTimeout(createShootingStar, randomDelay);
@@ -366,7 +401,7 @@ export const BackgroundPixelStars = memo(
           animationFrameRef.current = requestAnimationFrame(animateCanvas);
         }
         if (!shootingTimeout) {
-          createShootingStar();
+          shootingTimeout = setTimeout(createShootingStar, 800);
         }
         if (!regenerationInterval) {
           regenerationInterval = setInterval(regenerateBackgroundStars, starRegenerationInterval);
@@ -390,13 +425,12 @@ export const BackgroundPixelStars = memo(
       document.addEventListener("visibilitychange", onVisChange);
 
       startLoops();
-      window.addEventListener("resize", syncCanvasSize);
 
       return () => {
+        ro?.disconnect();
         io.disconnect();
         document.removeEventListener("visibilitychange", onVisChange);
         stopLoops();
-        window.removeEventListener("resize", syncCanvasSize);
       };
     }, [
       animateCanvas,

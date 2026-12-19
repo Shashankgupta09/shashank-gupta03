@@ -21,11 +21,28 @@ export function CustomCursor() {
     const updateAvailability = () => {
       setEnabled(finePointer.matches && desktopWidth.matches);
     };
-    updateAvailability();
+
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    if (typeof idleWindow.requestIdleCallback === "function") {
+      idleId = idleWindow.requestIdleCallback(updateAvailability, { timeout: 600 });
+    } else {
+      timerId = setTimeout(updateAvailability, 120);
+    }
+
     finePointer.addEventListener("change", updateAvailability);
     desktopWidth.addEventListener("change", updateAvailability);
 
     return () => {
+      if (idleId !== null && typeof idleWindow.cancelIdleCallback === "function") {
+        idleWindow.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) clearTimeout(timerId);
       finePointer.removeEventListener("change", updateAvailability);
       desktopWidth.removeEventListener("change", updateAvailability);
     };

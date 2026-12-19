@@ -138,34 +138,50 @@ body {
   background-size: 18px 18px;
 }
 
-/* Shiny rotating orange gradient gleam border */
-@property --shiny-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes shiny-spin {
+/* Shiny rotating orange gradient gleam border (compositor-only GPU transform) */
+@keyframes shiny-rotate {
   to {
-    --shiny-angle: 360deg;
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
 .shiny-gleam-btn {
-  --shiny-angle: 0deg;
   position: relative;
-  background:
-    linear-gradient(#0a0a0c, #0a0a0c) padding-box,
-    conic-gradient(
-      from var(--shiny-angle),
-      rgba(255, 255, 255, 0.14) 0deg,
-      rgba(255, 255, 255, 0.14) 245deg,
-      #ff6a1a 295deg,
-      #ff3d7f 330deg,
-      rgba(255, 255, 255, 0.14) 360deg
-    ) border-box;
-  border: 1px solid transparent;
-  animation: shiny-spin 4.2s linear infinite;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0a0a0c;
+}
+
+.shiny-gleam-btn::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(200%, 260px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(0deg);
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.14) 0deg,
+    rgba(255, 255, 255, 0.14) 245deg,
+    #ff6a1a 295deg,
+    #ff3d7f 330deg,
+    rgba(255, 255, 255, 0.14) 360deg
+  );
+  animation: shiny-rotate 4.2s linear infinite;
+  will-change: transform;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.shiny-gleam-btn::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: #0a0a0c;
+  z-index: -1;
+  pointer-events: none;
 }
 
 /* Continuous right-to-left affiliation marquee */
@@ -361,13 +377,30 @@ body {
   animation: heatmap-cell-in 0.24s ease-out both;
 }
 
+@keyframes cc-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--cc-dir, 1) * 64px)) scale(0.97);
+    filter: blur(6px);
+  }
+}
+
+@keyframes cc-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--cc-dir, 1) * -64px)) scale(0.97);
+    filter: blur(6px);
+  }
+}
+
 /* Respect reduced motion across all transitions and CSS animations */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .shiny-gleam-btn {
+  .shiny-gleam-btn,
+  .shiny-gleam-btn::before {
     animation: none !important;
   }
 

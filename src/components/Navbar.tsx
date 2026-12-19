@@ -18,9 +18,12 @@ export function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 120);
-    onScroll();
+    const rafId = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -43,15 +46,19 @@ export function Navbar() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-2 pt-3 sm:px-4">
-      <BorderBeam
-        size="line"
-        colorVariant="colorful"
-        theme="dark"
-        duration={3.1}
-        borderRadius={20}
-        active={!prefersReduced}
-        className="pointer-events-auto mx-auto w-full max-w-[1440px] shadow-[0_18px_40px_rgba(0,0,0,0.7)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-      >
+      <div className="pointer-events-auto relative mx-auto w-full max-w-[1440px] rounded-[20px] shadow-[0_18px_40px_rgba(0,0,0,0.7)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+        <BorderBeam
+          size="line"
+          colorVariant="colorful"
+          theme="dark"
+          duration={3.1}
+          borderRadius={20}
+          active={!prefersReduced}
+          aria-hidden="true"
+          className="pointer-events-none !absolute inset-0 z-10"
+        >
+          {null}
+        </BorderBeam>
         <div
           className={`w-full rounded-[20px] border border-white/[0.06] px-2.5 py-2 backdrop-blur-xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:px-3.5 ${
             scrolled ? "bg-[#050507]/90" : "bg-[#08080b]/85"
@@ -152,7 +159,7 @@ export function Navbar() {
             </div>
           </div>
         </div>
-      </BorderBeam>
+      </div>
 
       {/* Responsive Mobile Drawer */}
       {menuOpen && (

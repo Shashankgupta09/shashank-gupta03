@@ -1,14 +1,33 @@
+import dynamic from "next/dynamic";
+import { siteContent } from "@/data/content";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AffiliationMarquee } from "@/components/sections/AffiliationMarquee";
 import { WorkSection } from "@/components/sections/WorkSection";
-import { OffersCarousel } from "@/components/sections/OffersCarousel";
-import { SkillsSection } from "@/components/sections/SkillsSection";
-import { CertificationsSection } from "@/components/sections/CertificationsSection";
-import { AboutSection } from "@/components/sections/AboutSection";
-import { TimelineSection } from "@/components/sections/TimelineSection";
-import { ActivitySection } from "@/components/sections/ActivitySection";
-import { RecommendationsSection } from "@/components/sections/RecommendationsSection";
-import { ContactSection } from "@/components/sections/ContactSection";
+
+const OffersCarousel = dynamic(() =>
+  import("@/components/sections/OffersCarousel").then((m) => m.OffersCarousel),
+);
+const SkillsSection = dynamic(() =>
+  import("@/components/sections/SkillsSection").then((m) => m.SkillsSection),
+);
+const CertificationsSection = dynamic(() =>
+  import("@/components/sections/CertificationsSection").then((m) => m.CertificationsSection),
+);
+const AboutSection = dynamic(() =>
+  import("@/components/sections/AboutSection").then((m) => m.AboutSection),
+);
+const TimelineSection = dynamic(() =>
+  import("@/components/sections/TimelineSection").then((m) => m.TimelineSection),
+);
+const ActivitySection = dynamic(() =>
+  import("@/components/sections/ActivitySection").then((m) => m.ActivitySection),
+);
+const RecommendationsSection = dynamic(() =>
+  import("@/components/sections/RecommendationsSection").then((m) => m.RecommendationsSection),
+);
+const ContactSection = dynamic(() =>
+  import("@/components/sections/ContactSection").then((m) => m.ContactSection),
+);
 
 export default function HomePage() {
   return (
@@ -22,7 +41,9 @@ export default function HomePage() {
       <div className="cv-auto">
         <SkillsSection />
       </div>
-      <CertificationsSection />
+      <div className="cv-auto">
+        <CertificationsSection />
+      </div>
       <div className="cv-auto">
         <AboutSection />
       </div>
@@ -32,9 +53,11 @@ export default function HomePage() {
       <div className="cv-auto">
         <ActivitySection />
       </div>
-      <div className="cv-auto">
-        <RecommendationsSection />
-      </div>
+      {siteContent.recommendations.length > 0 && (
+        <div className="cv-auto">
+          <RecommendationsSection />
+        </div>
+      )}
       <div className="cv-auto">
         <ContactSection />
       </div>

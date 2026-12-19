@@ -73,14 +73,6 @@ const LEVELS = [
 	'bg-[#ff6a1a]',
 ];
 
-const KEYFRAMES = `
-@keyframes cc-in {
-	from { opacity: 0; transform: translateX(calc(var(--cc-dir, 1) * 64px)) scale(0.97); filter: blur(6px); }
-}
-@keyframes cc-out {
-	to { opacity: 0; transform: translateX(calc(var(--cc-dir, 1) * -64px)) scale(0.97); filter: blur(6px); }
-}`;
-
 export default function ContactCards({
 	email,
 	github,
@@ -175,8 +167,6 @@ export default function ContactCards({
 
 	return (
 		<div className={`flex flex-wrap items-center gap-2 ${className}`}>
-			<style>{KEYFRAMES}</style>
-
 			{email && <CopyEmailButton email={email} labels={labels} />}
 
 			<div
@@ -244,21 +234,23 @@ export default function ContactCards({
 							{items[outgoing.index]?.card}
 						</div>
 					)}
-					<div
-						key={`in-${entryKey}`}
-						ref={contentRef}
-						style={
-							{
-								'--cc-dir': direction,
-								animation: morphing
-									? 'cc-in 0.4s cubic-bezier(0.32,0.72,0,1) backwards'
-									: undefined,
-							} as React.CSSProperties
-						}
-						className="absolute"
-					>
-						{items[index]?.card}
-					</div>
+					{(open || outgoing) && (
+						<div
+							key={`in-${entryKey}`}
+							ref={contentRef}
+							style={
+								{
+									'--cc-dir': direction,
+									animation: morphing
+										? 'cc-in 0.4s cubic-bezier(0.32,0.72,0,1) backwards'
+										: undefined,
+								} as React.CSSProperties
+							}
+							className="absolute"
+						>
+							{items[index]?.card}
+						</div>
+					)}
 				</div>
 
 				{/* Pointer bridge, so the card stays open while moving towards it. */}
@@ -432,12 +424,6 @@ export function ContributionGraph({
 		[locale],
 	);
 
-	const containerWidth = containerRef.current?.clientWidth ?? 0;
-	const tooltipWidth = tooltipRef.current?.clientWidth ?? 0;
-	const left = hovered
-		? Math.min(Math.max(hovered.left, tooltipWidth / 2), containerWidth - tooltipWidth / 2)
-		: 0;
-
 	return (
 		<div
 			ref={containerRef}
@@ -445,9 +431,16 @@ export function ContributionGraph({
 				const target = event.target as HTMLElement;
 				const { date, count } = target.dataset;
 				if (!date) return setHovered(undefined);
+				const containerWidth = containerRef.current?.clientWidth ?? 0;
+				const tooltipWidth = tooltipRef.current?.clientWidth ?? 0;
+				const rawLeft = target.offsetLeft + target.offsetWidth / 2;
+				const clampedLeft =
+					containerWidth > 0 && tooltipWidth > 0
+						? Math.min(Math.max(rawLeft, tooltipWidth / 2), containerWidth - tooltipWidth / 2)
+						: rawLeft;
 				setHovered({
 					day: { date, count: Number(count) },
-					left: target.offsetLeft + target.offsetWidth / 2,
+					left: clampedLeft,
 					top: target.offsetTop,
 				});
 			}}
@@ -476,7 +469,7 @@ export function ContributionGraph({
 
 			<div
 				ref={tooltipRef}
-				style={{ left, top: hovered?.top ?? 0 }}
+				style={{ left: hovered?.left ?? 0, top: hovered?.top ?? 0 }}
 				className={`pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+0.35rem)] rounded-lg border border-white/10 bg-[#121318] px-2 py-1 font-mono text-[10px] whitespace-nowrap text-white shadow-lg transition-opacity duration-100 ${
 					hovered ? 'opacity-100' : 'opacity-0'
 				}`}

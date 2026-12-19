@@ -2,11 +2,17 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { ArrowUpRight, Award, X } from "lucide-react";
 import { siteContent, CertificationItem } from "@/data/content";
 import { Reveal } from "@/components/MotionPrimitives";
-import { HalftoneWaveBg } from "@/components/HalftoneWaveBg";
+import { DeferredViewport } from "@/components/DeferredViewport";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+
+const HalftoneWaveBg = dynamic(
+  () => import("@/components/HalftoneWaveBg").then((m) => m.HalftoneWaveBg),
+  { ssr: false },
+);
 
 export function CertificationsSection() {
   const prefersReduced = usePrefersReducedMotion();
@@ -20,7 +26,9 @@ export function CertificationsSection() {
     >
       {/* Full-bleed monochrome halftone dot-wave background matching About section */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-        <HalftoneWaveBg />
+        <DeferredViewport className="pointer-events-none absolute inset-0">
+          <HalftoneWaveBg />
+        </DeferredViewport>
         {/* Seamless top & bottom fades into surrounding sections */}
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black via-black/65 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black via-black/70 to-transparent" />
@@ -67,6 +75,8 @@ export function CertificationsSection() {
                   alt={cert.title}
                   width={360}
                   height={240}
+                  quality={65}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 220px"
                   className="h-full w-full object-cover object-top opacity-90 transition-transform duration-300 group-hover:scale-105"
                 />
                 <span className="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">

@@ -2,11 +2,17 @@
 
 import React from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { GraduationCap, Sparkles } from "lucide-react";
 import { siteContent } from "@/data/content";
 import { Reveal } from "@/components/MotionPrimitives";
-import { HalftoneWaveBg } from "@/components/HalftoneWaveBg";
+import { DeferredViewport } from "@/components/DeferredViewport";
 import { GlowCard } from "@/components/ui/spotlight-card";
+
+const HalftoneWaveBg = dynamic(
+  () => import("@/components/HalftoneWaveBg").then((m) => m.HalftoneWaveBg),
+  { ssr: false },
+);
 
 export function AboutSection() {
   return (
@@ -16,7 +22,9 @@ export function AboutSection() {
       className="relative overflow-hidden border-t border-white/10 bg-black py-20 sm:py-28"
     >
       {/* Full-bleed monochrome animated halftone dot-wave canvas */}
-      <HalftoneWaveBg />
+      <DeferredViewport className="pointer-events-none absolute inset-0 z-0">
+        <HalftoneWaveBg />
+      </DeferredViewport>
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>

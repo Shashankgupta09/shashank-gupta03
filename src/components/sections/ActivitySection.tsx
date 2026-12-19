@@ -1,11 +1,17 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { siteContent } from "@/data/content";
 import { Reveal } from "@/components/MotionPrimitives";
+import { DeferredViewport } from "@/components/DeferredViewport";
 import { GitHubActivity } from "@/components/GitHubActivity";
 import { LeetCodeActivity } from "@/components/LeetCodeActivity";
-import { GlyphSwell } from "@/components/ui/glyph-swell";
+
+const GlyphSwell = dynamic(
+  () => import("@/components/ui/glyph-swell").then((m) => m.GlyphSwell),
+  { ssr: false },
+);
 
 const SWELL_COLORS: [string, string, string] = [
   "#000000",
@@ -25,11 +31,13 @@ export function ActivitySection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
       >
-        <GlyphSwell
-          colors={SWELL_COLORS}
-          cell={15}
-          className="h-full w-full opacity-75"
-        />
+        <DeferredViewport className="pointer-events-none absolute inset-0">
+          <GlyphSwell
+            colors={SWELL_COLORS}
+            cell={15}
+            className="h-full w-full opacity-75"
+          />
+        </DeferredViewport>
         {/* Seamless top & bottom fades into surrounding #000000 sections */}
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black via-black/70 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black via-black/70 to-transparent" />

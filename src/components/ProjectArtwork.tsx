@@ -44,7 +44,8 @@ export function ProjectArtwork({
         src={asset.src}
         alt={asset.alt}
         fill
-        sizes={isThumb ? "64px" : isHover ? "220px" : "(max-width: 640px) 320px, 380px"}
+        quality={65}
+        sizes={isThumb ? "56px" : isHover ? "216px" : "(max-width: 640px) 320px, 380px"}
         className={`object-cover transition-transform duration-500 ${
           asset.objectPosition ?? "object-center"
         }`}

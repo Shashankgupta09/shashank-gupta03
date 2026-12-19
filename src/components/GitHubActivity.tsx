@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { siteContent } from "@/data/content";
 import type { GitHubContributionDay } from "@/app/api/github/route";
+import { fetchGitHubActivity } from "@/lib/github-cache";
 
 interface ApiResponse {
   username: string;
@@ -44,14 +45,11 @@ export function GitHubActivity() {
           setInView(true);
           if (!fetched) {
             fetched = true;
-            fetch(`/api/github?user=${encodeURIComponent(username)}`)
-              .then((res) => res.json())
-              .then((json: ApiResponse) => {
-                if (!cancelled && Array.isArray(json.contributions)) {
-                  setData(json);
-                }
-              })
-              .catch(() => {});
+            void fetchGitHubActivity(username).then((json) => {
+              if (!cancelled && json && Array.isArray(json.contributions)) {
+                setData(json as ApiResponse);
+              }
+            });
           }
           io.disconnect();
         }
