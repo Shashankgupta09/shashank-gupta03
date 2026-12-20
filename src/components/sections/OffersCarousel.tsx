@@ -38,7 +38,7 @@ export function OffersCarousel() {
     <section
       id="work-areas"
       aria-labelledby="domains-heading"
-      className="border-t border-white/10 bg-black py-20 sm:py-28"
+      className="border-t border-white/10 bg-black py-12 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>

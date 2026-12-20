@@ -22,7 +22,7 @@ export function CertificationsSection() {
     <section
       id="certifications"
       aria-labelledby="certifications-heading"
-      className="relative overflow-hidden border-t border-white/10 bg-black py-20 sm:py-24"
+      className="relative overflow-hidden border-t border-white/10 bg-black py-12 sm:py-24"
     >
       {/* Full-bleed monochrome halftone dot-wave background matching About section */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">

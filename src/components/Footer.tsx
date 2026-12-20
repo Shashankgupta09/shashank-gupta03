@@ -59,7 +59,7 @@ export function Footer() {
   };
 
   return (
-    <footer ref={footerRef} className="border-t border-white/10 bg-black pb-12 pt-16 sm:pt-24">
+    <footer ref={footerRef} className="border-t border-white/10 bg-black pb-10 pt-12 sm:pb-12 sm:pt-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-8 border-b border-white/10 pb-12 md:flex-row md:items-end">
           <div>

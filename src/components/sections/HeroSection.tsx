@@ -18,7 +18,7 @@ export function HeroSection() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-black pb-8 pt-28 sm:pt-32"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-black pb-6 pt-24 sm:pb-8 sm:pt-32"
     >
       {/* 10px pixel grid texture + soft radial vignette aligned to the Hero background */}
       <div
@@ -40,9 +40,9 @@ export function HeroSection() {
       />
 
       {/* Main 2-column hero content */}
-      <div className="relative z-10 mx-auto my-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+      <div className="relative z-10 mx-auto my-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:gap-12 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         {/* Left Column (z-10) */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <p
             style={{ "--hero-y": "12px", "--hero-dur": "0.55s" } as React.CSSProperties}
             className="animate-hero-enter mb-5 font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#ff6a1a] sm:text-[13px]"
@@ -138,7 +138,7 @@ export function HeroSection() {
         </div>
 
         {/* Right Column (z-20) */}
-        <div className="animate-hero-enter-scale relative z-20 lg:col-span-5">
+        <div className="animate-hero-enter-scale relative z-20 min-w-0 lg:col-span-5">
           <HeroConceptVideo />
         </div>
       </div>

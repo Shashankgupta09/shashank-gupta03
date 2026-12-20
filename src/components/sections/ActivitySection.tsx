@@ -23,7 +23,7 @@ export function ActivitySection() {
     <section
       id="contributions"
       aria-labelledby="contributions-heading"
-      className="relative overflow-hidden border-t border-white/10 bg-black py-20 sm:py-28"
+      className="relative overflow-hidden border-t border-white/10 bg-black py-12 sm:py-24 lg:py-28"
     >
       {/* Full-bleed interactive GlyphSwell background scoped solely to this section */}
       <div

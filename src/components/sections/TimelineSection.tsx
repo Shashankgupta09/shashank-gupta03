@@ -24,7 +24,7 @@ export function TimelineSection() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="relative overflow-hidden border-t border-white/10 bg-black py-20 sm:py-28"
+      className="relative overflow-hidden border-t border-white/10 bg-black py-12 sm:py-24 lg:py-28"
     >
       {/* Full-bleed interactive Louis Studios AsciiAquarium background scoped to this section */}
       <div className="absolute inset-0 z-0" aria-hidden="true">

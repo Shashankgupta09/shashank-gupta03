@@ -19,7 +19,7 @@ export function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative overflow-hidden border-t border-white/10 bg-black py-20 sm:py-28"
+      className="relative overflow-hidden border-t border-white/10 bg-black py-12 sm:py-24 lg:py-28"
     >
       {/* Full-bleed monochrome animated halftone dot-wave canvas */}
       <DeferredViewport className="pointer-events-none absolute inset-0 z-0">
@@ -42,11 +42,11 @@ export function AboutSection() {
         {/* Two balanced frosted obsidian GlowCards with warm yellow spotlight */}
         <div className="mt-10 grid gap-6 lg:grid-cols-12 lg:items-stretch">
           {/* Left Card: 4:5 Portrait + Bio + Research & Startup Interests */}
-          <Reveal className="lg:col-span-6">
+          <Reveal className="min-w-0 lg:col-span-6">
             <GlowCard
               customSize
               glowColor="yellow"
-              className="flex h-full flex-col justify-between rounded-3xl p-6 backdrop-blur-md sm:p-7"
+              className="flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-5 backdrop-blur-md sm:p-7"
             >
               <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-start">
                 {/* 4:5 Portrait Frame */}
@@ -100,11 +100,11 @@ export function AboutSection() {
           </Reveal>
 
           {/* Right Card: Vertical Timeline Education Card */}
-          <Reveal delay={0.08} className="lg:col-span-6">
+          <Reveal delay={0.08} className="min-w-0 lg:col-span-6">
             <GlowCard
               customSize
               glowColor="yellow"
-              className="flex h-full flex-col justify-between rounded-3xl p-6 backdrop-blur-md sm:p-7"
+              className="flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-5 backdrop-blur-md sm:p-7"
             >
               <div className="relative z-10 flex flex-1 flex-col">
                 {/* Card Header */}

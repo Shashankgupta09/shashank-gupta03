@@ -106,7 +106,7 @@ export function IsthmusTimeline() {
             }
             className={`grid gap-6 md:grid-cols-12 md:items-start ${prefersReduced ? "" : "animate-panel-enter"}`}
           >
-              <div className="md:col-span-5">
+              <div className="min-w-0 md:col-span-5">
                 <div className="flex items-center gap-3.5">
                   <OrgLogo type={active.logoType} className="h-11 w-11 shrink-0" />
                   <div>
@@ -140,7 +140,7 @@ export function IsthmusTimeline() {
                 </div>
               </div>
 
-              <div className="md:col-span-7">
+              <div className="min-w-0 md:col-span-7">
                 <ul className="space-y-2.5 rounded-2xl border border-white/10 bg-black/50 p-5 text-sm leading-relaxed text-[#c8c5c0]">
                   {active.highlights.map((bullet) => (
                     <li key={bullet} className="flex items-start gap-2.5">
