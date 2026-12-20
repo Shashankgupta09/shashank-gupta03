@@ -4,6 +4,7 @@ My personal portfolio site showcasing my AI/ML projects, research work, internsh
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS, and Lenis.
 
+Live Link - <a href="https://shashank-gupta03.vercel.app/">Portfolio</a>
 ## What's Inside
 
 - **Hero & Visuals** — Custom canvas backgrounds, pixel stars, halftone waves, an ASCII aquarium in the experience section, and an off-thread keyed 3D hero video.
