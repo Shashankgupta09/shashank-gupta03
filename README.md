@@ -46,4 +46,4 @@ Without these, submissions fall back cleanly to opening the visitor's default em
 
 ## Deployment
 
-Deployed on Vercel (`https://shashankgupta.vercel.app`). Pushing to `main` triggers a standard `npm run build`.
+Deployed on Vercel (`https://shashank-gupta03.vercel.app`). Pushing to `main` triggers a standard `npm run build`.

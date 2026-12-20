@@ -200,7 +200,6 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-6 font-mono text-[11px] text-[#9a9896] sm:flex-row sm:items-center">
           <p>{siteContent.footer.copyright}</p>
-          <p>Built with Next.js &amp; Tailwind CSS</p>
         </div>
       </div>
     </footer>
